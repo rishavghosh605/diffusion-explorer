@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer</title>
+<script>if(matchMedia('(prefers-color-scheme: dark)').matches||/theme=dark/.test(location.hash))document.documentElement.classList.add('dark')</script>
+<style>
+:root{--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#e8e8ed;--clip:#0071e3;--dino:#e8710a;--r:16px;--sh:0 1px 2px #0000000d,0 8px 30px #0000000f}
+html.dark{--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#3a3a3c;--fill:#2c2c2e;--clip:#2997ff;--dino:#ff9f0a;--sh:0 1px 2px #0006}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 auto 0 0}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:5px 13px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:13.5px;font-weight:500;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0002}
+.seg button:focus-visible,.pill:focus-visible,.ico:focus-visible,.thumb:focus-visible{outline:2px solid var(--clip);outline-offset:2px}
+.lab{font-size:12px;color:var(--mute);margin-right:6px}
+main{max-width:1180px;margin:auto;padding:20px 24px 110px}
+.photos{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.thumb{flex:none;width:64px;height:64px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.65;transition:opacity .15s,transform .15s;background:var(--fill)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:hover{opacity:1}.thumb[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.cap{font-size:17px;font-weight:500;margin:2px 0 16px;letter-spacing:-.01em}
+.cap small{color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+.stage{display:grid;gap:16px;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:min(100%,calc(var(--n)*(100vh - 430px) + (var(--n) - 1)*16px));min-width:min(100%,calc(var(--n)*260px));margin:0 auto}
+.tile{background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;position:relative}
+.tile img.pic{display:block;width:100%;aspect-ratio:1;object-fit:cover;cursor:zoom-in;background:var(--fill)}
+.tile .meta{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13.5px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tile .meta b{font-weight:600}.tile .meta span{color:var(--mute)}
+.tag{font-weight:400;font-size:11px;color:var(--mute);margin-right:6px}
+.score{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+.pin{position:absolute;top:10px;right:10px;border:0;border-radius:980px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;background:#000a;color:#fff;backdrop-filter:blur(10px);opacity:0;transition:opacity .15s}
+.tile:hover .pin,.pin:focus-visible,.pin.on{opacity:1}.pin.on{background:var(--clip)}
+.panel{background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);margin-top:16px;padding:14px 20px 16px}
+.ctl{display:flex;align-items:center;gap:14px}
+.ico{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);cursor:pointer;display:grid;place-items:center;flex:none;font-size:20px;line-height:1}
+.dockin{gap:10px!important}
+.ico:hover{background:var(--line)}
+.big{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:120px}
+.big small{font-size:14px;color:var(--mute);font-weight:400;margin-left:4px}
+input[type=range]{flex:1;accent-color:var(--ink);height:28px;cursor:pointer}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+.dockin{max-width:1180px;margin:auto;padding:10px 24px;display:flex;align-items:center;gap:16px}
+.chartwrap{margin-top:6px}
+svg text{font-family:inherit}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mute);flex-wrap:wrap;margin:0 0 4px 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.row2{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;font-size:15px;padding:8px 2px;list-style:none}
+summary::before{content:"\25B8";display:inline-block;width:16px;transition:transform .15s}details[open] summary::before{transform:rotate(90deg)}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
+.refs .tile .meta{padding:8px 10px;font-size:12.5px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px}
+.tray:empty::after{content:"Pin pictures from anywhere on this page to compare them side by side.";color:var(--mute);font-size:13.5px;grid-column:1/-1}
+.tray .tile img.pic{cursor:zoom-in}.tray .x{position:absolute;top:8px;right:8px;opacity:1}
+#lb{position:fixed;inset:0;background:#000e;z-index:20;display:none;place-items:center;padding:24px}
+#lb.on{display:grid}#lb figure{margin:0;text-align:center;color:#fff;max-width:min(92vw,90vh)}
+#lb img{max-width:min(92vw,84vh);max-height:84vh;border-radius:10px;display:block;margin:auto}
+#lb figcaption{margin-top:12px;font-size:14px;color:#ddd}
+#help{position:fixed;right:20px;bottom:76px;z-index:6}
+#help .card{position:absolute;right:0;bottom:46px;background:var(--panel);box-shadow:var(--sh);border-radius:14px;padding:14px 16px;width:250px;font-size:13px;display:none}
+#help.on .card{display:block}kbd{background:var(--fill);border-radius:5px;padding:1px 6px;font:12px ui-monospace,monospace}
+@media(max-width:760px){.stage{grid-template-columns:1fr 1fr;width:100%!important}.stage[data-n="3"] .tile:first-child{grid-column:1/-1}.bar{gap:8px 14px;padding:10px 16px}.lab{display:none}.seg button{padding:5px 10px}h1{font-size:17px}main{padding:14px 16px 110px}#help{display:none}.dockin{padding:8px 14px}.big{min-width:64px;font-size:20px}.big small{display:none}#prev,#next{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<h1>Explorer</h1>
+<div><span class="lab">Model</span><span class="seg" id="enc" role="group" aria-label="Model"><button data-v="clip">CLIP</button><button data-v="dino">DINO</button><button data-v="both">Both</button></span></div>
+<div><span class="lab">Guidance</span><span class="seg" id="gd" role="group" aria-label="Guidance"><button data-v="1.0">Off</button><button data-v="3.0">3</button><button data-v="7.5">7.5</button></span></div>
+</div></header>
+<main>
+<div class="photos" id="photos" role="group" aria-label="Photo"></div>
+<p class="cap" id="cap"></p>
+<div class="stage" id="stage"></div>
+<section class="panel">
+<div class="legend" id="legend"></div>
+<div class="chartwrap"><svg id="chart" viewBox="0 0 900 190" width="100%" role="img" aria-label="Score by epoch"></svg></div>
+<div class="row2">
+<span><span class="lab">Score from</span><span class="seg" id="jd"><button data-v="clip">CLIP</button><button data-v="dino">DINOv2</button></span></span>
+<span><span class="lab">Show</span><span class="seg" id="av"><button data-v="photo">This photo</button><button data-v="avg">All 11</button></span></span>
+</div>
+<p class="note" id="note"></p>
+</section>
+<details id="refd"><summary>Reference pictures</summary><div class="refs" id="refs"></div></details>
+<details open><summary>Pinned for comparison</summary><div class="tray" id="tray"></div></details>
+</main>
+<nav class="dock"><div class="dockin"><button class="ico" id="prev" aria-label="Previous epoch" title="Previous epoch (←)">&#8249;</button><button class="ico" id="play" aria-label="Play through epochs" title="Play (Space)"></button><button class="ico" id="next" aria-label="Next epoch" title="Next epoch (→)">&#8250;</button>
+<div class="big"><span id="epn">0</span><small>epoch</small></div>
+<input type="range" id="sl" min="0" max="69" step="1" value="0" aria-label="Epoch"></div></nav>
+<div id="lb" role="dialog" aria-modal="true"><figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure></div>
+<div id="help"><div class="card"><b>Keyboard</b><br><kbd>←</kbd> <kbd>→</kbd> epoch &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> photo<br><kbd>Space</kbd> play &nbsp; <kbd>P</kbd> pin first picture<br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> guidance off, 3, 7.5<br><kbd>C</kbd> <kbd>D</kbd> <kbd>B</kbd> CLIP, DINO, both<br><kbd>Esc</kbd> close</div><button class="ico" id="hb" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button></div>
+<script src="explorer-data.js"></script>
+<script>
+(function(){
+const X=window.EXPLORER,$=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",N=11;
+const COL={clip:"var(--clip)",dino:"var(--dino)"},NAME={clip:"CLIP",dino:"DINO"},JN={clip:"CLIP",dino:"DINOv2"};
+const REFS=[["ip-g1.0","IP-Adapter, guidance 1"],["ip-g7.5","IP-Adapter, guidance 7.5"],["text-g1.0","Text prompt, guidance 1"],["text-g7.5","Text prompt, guidance 7.5"],["none","No conditioning"],["layer23-e69","Layer 23 tokens"]];
+const S={photo:0,epoch:0,enc:"clip",g:"1.0",judge:"clip",avg:false};
+const pins=JSON.parse(localStorage.getItem("explorer-pins")||"[]");
+let timer=null,lbList=[],lbAt=0;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const encs=()=>S.enc=="both"?["clip","dino"]:[S.enc];
+const dirOf=(e,g)=>e=="clip"?(g=="1.0"?"results/explorer/":"results/guidance-zero-empty/"):(g=="1.0"?"results/explorer-dino/":"results/explorer-dino-guidance/");
+const src=(e,ep,g,k)=>`${dirOf(e,g)}photo${k}/epoch-${ep}${g=="1.0"?"":"-g"+g}.jpg`;
+const inputSrc=k=>`results/explorer/photo${k}/input.jpg`;
+const avail=()=>{if(S.g=="1.0")return[...Array(70).keys()];const sets=encs().map(e=>Object.keys(X.guidance[e]).map(Number));return sets[0].filter(v=>sets.every(s=>s.includes(v))).sort((a,b)=>a-b)};
+// one score of a picture: own-photo similarity minus the mean of the other photos' similarity, from the chosen judge
+const tab=e=>e=="clip"?X.clip:X.dino;
+const diff=(e,ep,k)=>{const t=tab(e)[S.judge];return t.own[ep][k]-t.oth[ep][k]};
+const val=(e,ep,k)=>S.avg?mean([...Array(N).keys()].map(j=>diff(e,ep,j))):diff(e,ep,k);
+const gval=(e,ep)=>{const r=X.guidance[e][ep];return r?r[S.g][S.judge]:null};
+const f3=v=>v==null?"":v.toFixed(2);
+function el(t,a={},h=""){const n=document.createElement(t);for(const k in a)n.setAttribute(k,a[k]);n.innerHTML=h;return n}
+// ---- controls
+function seg(id,key,after){const root=$(id);root.querySelectorAll("button").forEach(b=>b.onclick=()=>{S[key]=b.dataset.v=="photo"?false:b.dataset.v=="avg"?true:b.dataset.v;if(key=="g"||key=="enc")snap();after&&after();draw()})}
+seg("enc","enc");seg("gd","g");seg("jd","judge");seg("av","avg");
+function snap(){const a=avail();S.epoch=a.reduce((b,x)=>Math.abs(x-S.epoch)<Math.abs(b-S.epoch)?x:b,a[0])}
+$("photos").append(...[...Array(N).keys()].map(k=>{const b=el("button",{class:"thumb","aria-label":`Photo ${k+1}`},`<img src="${inputSrc(k)}" alt="" loading="lazy">`);b.title=X.captions[k];b.onclick=()=>{S.photo=k;draw()};return b}));
+$("sl").oninput=()=>{S.epoch=avail()[+$("sl").value];draw()};
+$("play").onclick=toggle;$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+function toggle(){if(timer){clearInterval(timer);timer=null}else{timer=setInterval(()=>step(1,true),450)}icon()}
+function icon(){$("play").innerHTML=timer?'<svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>':'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>'}
+function step(d,wrap){const a=avail();let i=a.indexOf(S.epoch)+d;if(wrap)i=(i+a.length)%a.length;S.epoch=a[Math.min(a.length-1,Math.max(0,i))];draw()}
+// ---- pictures
+function tile(img,label,color,score,pinKey,extra="",tag=""){
+  const t=el("div",{class:"tile"});
+  t.innerHTML=`<img class="pic" src="${img}" alt="${label}"><button class="pin${pins.some(p=>p.s==img)?" on":""}">${pins.some(p=>p.s==img)?"Pinned":"Pin"}</button><div class="meta">${color?`<i class="dot" style="background:${color}"></i>`:""}<b>${label}</b>${extra?`<span>${extra}</span>`:""}${score==null?"":`<span class="score">${tag?`<small class="tag">${tag}</small>`:""}${f3(score)}</span>`}</div>`;
+  t.querySelector(".pic").onclick=()=>openLb(t);
+  t.querySelector(".pin").onclick=ev=>{ev.stopPropagation();togglePin(img,label)};
+  t.dataset.label=label;return t}
+function draw(){
+  const a=avail(),k=S.photo;
+  document.querySelectorAll("#enc button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S.enc));
+  document.querySelectorAll("#gd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S.g));
+  document.querySelectorAll("#jd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S.judge));
+  document.querySelectorAll("#av button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v=="avg")==S.avg));
+  document.querySelectorAll(".thumb").forEach((b,i)=>b.setAttribute("aria-pressed",i==k));
+  $("cap").innerHTML=`${X.captions[k]}<small>Photo ${k+1} of ${N}</small>`;
+  const st=$("stage");st.style.setProperty("--n",1+encs().length);st.dataset.n=1+encs().length;st.innerHTML="";
+  st.append(tile(inputSrc(k),"Input photo",null,null));
+  encs().forEach(e=>{const g=S.g=="1.0"?"no guidance":`guidance ${S.g.replace(".0","")}`;const sc=S.g=="1.0"?diff(e,S.epoch,k):(S.avg?gval(e,S.epoch):null);st.append(tile(src(e,S.epoch,S.g,k),`${NAME[e]}`,COL[e],sc,null,`epoch ${S.epoch}, ${g}`,S.g!="1.0"&&S.avg?"avg of 11":""))});
+  $("sl").max=a.length-1;$("sl").value=a.indexOf(S.epoch);$("epn").textContent=S.epoch;
+  refs();chart();tray();preload();hash();
+  $("note").textContent=S.g=="1.0"?`Score: how much closer the picture is to its own input photo than to the other ten, judged by ${JN[S.judge]}. Higher is better.`:(S.avg?`Guidance scores are averages over the 11 photos, ${JN[S.judge]} judge.`:"Guidance scores exist only as averages over the 11 photos. Switch to “All 11” to see them.");
+}
+function refs(){const r=$("refs");r.innerHTML="";REFS.forEach(([f,l])=>r.append(tile(`results/explorer/photo${S.photo}/${f}.jpg`,l,null,X.refs[S.judge][f][S.photo])))}
+// ---- score chart
+function chart(){
+  const sv=$("chart");sv.innerHTML="";const W=900,H=190,L=38,R=14,T=12,B=26,en=encs(),eps=[...Array(70).keys()];
+  const line=e=>eps.map(ep=>[ep,val(e,ep,S.photo)]);
+  const gs=S.g!="1.0"&&S.avg?en.map(e=>Object.keys(X.guidance[e]).map(Number).sort((a,b)=>a-b).map(ep=>[ep,gval(e,ep)])):[];
+  const all=en.flatMap(e=>line(e)).concat(gs.flat()).map(p=>p[1]),lo=Math.min(...all,0),hi=Math.max(...all)*1.08;
+  const x=v=>L+v/69*(W-L-R),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const add=(t,a,h)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(h)n.textContent=h;sv.append(n);return n};
+  const ticks=[0,.25,.5,.75,1].map(p=>lo+p*(hi-lo));
+  ticks.forEach(v=>{add("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)","stroke-width":.7});add("text",{x:L-6,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"var(--mute)"},(Math.abs(v)<.005?0:v).toFixed(2))});
+  [0,10,20,30,40,50,60,69].forEach(v=>add("text",{x:x(v),y:H-6,"text-anchor":"middle","font-size":11,fill:"var(--mute)"},v));
+  en.forEach(e=>{add("path",{d:line(e).map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(""),fill:"none",stroke:COL[e],"stroke-width":2,"stroke-linejoin":"round",opacity:S.g=="1.0"||!gs.length?1:.35})});
+  gs.forEach((pts,i)=>{pts.forEach(p=>add("circle",{cx:x(p[0]),cy:y(p[1]),r:3.2,fill:"var(--panel)",stroke:COL[en[i]],"stroke-width":1.8}))});
+  const ex=x(S.epoch);add("line",{x1:ex,x2:ex,y1:T,y2:H-B,stroke:"var(--ink)","stroke-width":1,opacity:.5});
+  en.forEach(e=>{const v=S.g=="1.0"||!S.avg?val(e,S.epoch,S.photo):gval(e,S.epoch);if(v!=null)add("circle",{cx:ex,cy:y(v),r:5,fill:COL[e],stroke:"var(--panel)","stroke-width":2})});
+  const hit=add("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent",style:"cursor:ew-resize"});
+  const mv=ev=>{const r=sv.getBoundingClientRect(),v=(ev.clientX-r.left)/r.width*W,ep=Math.round((v-L)/(W-L-R)*69);S.epoch=Math.min(69,Math.max(0,ep));snap();draw()};
+  let down=false;hit.onpointerdown=ev=>{down=true;hit.setPointerCapture(ev.pointerId);mv(ev)};hit.onpointermove=ev=>down&&mv(ev);hit.onpointerup=()=>down=false;
+  $("legend").innerHTML=en.map(e=>`<span><i style="background:${COL[e]}"></i>${NAME[e]}-conditioned, no guidance</span>`).join("")+(gs.length?`<span><i style="background:none;border:2px solid var(--mute)"></i>guidance ${S.g.replace(".0","")}, average of 11</span>`:"");
+}
+// ---- pins and lightbox
+function togglePin(s,l){const i=pins.findIndex(p=>p.s==s);if(i<0)pins.push({s,l});else pins.splice(i,1);localStorage.setItem("explorer-pins",JSON.stringify(pins));draw()}
+function tray(){const t=$("tray");t.innerHTML="";pins.forEach(p=>{const n=tile(p.s,p.l,null,null);n.querySelector(".pin").remove();const x=el("button",{class:"pin x","aria-label":"Remove"},"Remove");x.onclick=()=>togglePin(p.s,p.l);n.append(x);t.append(n)})}
+function openLb(t){lbList=[...document.querySelectorAll("#stage .tile,#refs .tile,#tray .tile")].filter(n=>n.parentElement==t.parentElement);lbAt=lbList.indexOf(t);showLb()}
+function showLb(){const n=lbList[lbAt];$("lbi").src=n.querySelector(".pic").src;$("lbc").textContent=`${n.dataset.label}  ·  ${lbAt+1} of ${lbList.length}`;$("lb").classList.add("on")}
+$("lb").onclick=()=>$("lb").classList.remove("on");
+function preload(){const a=avail(),i=a.indexOf(S.epoch);[i-2,i-1,i+1,i+2].forEach(j=>{if(a[j]!=null)encs().forEach(e=>{new Image().src=src(e,a[j],S.g,S.photo)})})}
+// ---- state in the address, keyboard
+function hash(){history.replaceState(null,"",`#p=${S.photo}&e=${S.epoch}&m=${S.enc}&g=${S.g}&j=${S.judge}&a=${S.avg?1:0}`)}
+const h=new URLSearchParams(location.hash.slice(1));if(h.has("p"))Object.assign(S,{photo:+h.get("p"),epoch:+h.get("e"),enc:h.get("m"),g:h.get("g"),judge:h.get("j"),avg:h.get("a")=="1"});
+$("hb").onclick=()=>$("help").classList.toggle("on");
+document.addEventListener("keydown",ev=>{
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,lb=$("lb").classList.contains("on");
+  if(k=="Escape"){$("lb").classList.remove("on");$("help").classList.remove("on");return}
+  if(lb){if(k=="ArrowRight"){lbAt=(lbAt+1)%lbList.length;showLb()}if(k=="ArrowLeft"){lbAt=(lbAt-1+lbList.length)%lbList.length;showLb()}return}
+  const m={ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),ArrowUp:()=>{S.photo=(S.photo+N-1)%N;draw()},ArrowDown:()=>{S.photo=(S.photo+1)%N;draw()},
+    " ":toggle,1:()=>{S.g="1.0";snap();draw()},2:()=>{S.g="3.0";snap();draw()},3:()=>{S.g="7.5";snap();draw()},c:()=>{S.enc="clip";snap();draw()},d:()=>{S.enc="dino";snap();draw()},b:()=>{S.enc="both";snap();draw()},
+    p:()=>{const t=document.querySelector("#stage .tile:nth-child(2)");if(t)togglePin(t.querySelector(".pic").getAttribute("src"),t.dataset.label+" · epoch "+S.epoch+" · photo "+(S.photo+1))}}[k];
+  if(m){ev.preventDefault();m()}});
+snap();icon();draw();
+})();
+</script>
+</body>
+</html>
