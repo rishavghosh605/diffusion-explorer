@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explorer</title>
-<script>if(matchMedia('(prefers-color-scheme: dark)').matches||/theme=dark/.test(location.hash))document.documentElement.classList.add('dark')</script>
+<script>(function(){var t=(location.hash.match(/theme=(\w+)/)||[])[1]||localStorage.getItem('explorer-theme')||'dark';if(t=='dark')document.documentElement.classList.add('dark')})()</script>
 <style>
-:root{--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#e8e8ed;--clip:#0071e3;--dino:#e8710a;--r:16px;--sh:0 1px 2px #0000000d,0 8px 30px #0000000f}
-html.dark{--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#3a3a3c;--fill:#2c2c2e;--clip:#2997ff;--dino:#ff9f0a;--sh:0 1px 2px #0006}
+:root{--bg:#e9e6e0;--panel:#faf9f6;--ink:#1c1b19;--mute:#6f6c66;--line:#d3cfc6;--fill:#e1ded7;--clip:#1763c9;--dino:#c25a00;--r:16px;--sh:0 1px 2px #0000000f,0 10px 30px #3a352a1a}
+html.dark{--bg:#101114;--panel:#1a1b1f;--ink:#ececf0;--mute:#9a9ba4;--line:#2b2d33;--fill:#25272c;--clip:#4da3ff;--dino:#ff9a3c;--sh:0 0 0 1px #ffffff0f,0 12px 32px #0008}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,select{font:inherit;color:inherit}
@@ -86,7 +86,7 @@ summary::before{content:"\25B8";display:inline-block;width:16px;transition:trans
 <h1>Explorer<small>Stable Diffusion conditioned on CLIP or DINO image embeddings</small></h1>
 <div><span class="lab">Model</span><span class="seg" id="enc" role="group" aria-label="Model"><button data-v="clip">CLIP</button><button data-v="dino">DINO</button><button data-v="both">Both</button></span></div>
 <div><span class="lab">Guidance</span><span class="seg" id="gd" role="group" aria-label="Guidance"><button data-v="1.0">Off</button><button data-v="3.0">3</button><button data-v="7.5">7.5</button></span></div>
-</div></header>
+<button class="ico" id="theme" aria-label="Switch between dark and light" title="Dark / light"></button></div></header>
 <main>
 <div class="photos" id="photos" role="group" aria-label="Photo"></div>
 <p class="cap" id="cap"></p>
@@ -201,6 +201,7 @@ function preload(){const a=avail(),i=a.indexOf(S.epoch);[i-2,i-1,i+1,i+2].forEac
 // ---- state in the address, keyboard
 function hash(){history.replaceState(null,"",`#p=${S.photo}&e=${S.epoch}&m=${S.enc}&g=${S.g}&j=${S.judge}&a=${S.avg?1:0}`)}
 const h=new URLSearchParams(location.hash.slice(1));if(h.has("p"))Object.assign(S,{photo:+h.get("p"),epoch:+h.get("e"),enc:h.get("m"),g:h.get("g"),judge:h.get("j"),avg:h.get("a")=="1"});
+const th=()=>{const d=document.documentElement.classList.contains("dark");$("theme").textContent=d?"\u2600":"\u263E"};th();$("theme").onclick=()=>{const d=document.documentElement.classList.toggle("dark");localStorage.setItem("explorer-theme",d?"dark":"light");th()};
 $("hb").onclick=()=>$("help").classList.toggle("on");
 document.addEventListener("keydown",ev=>{
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,lb=$("lb").classList.contains("on");
