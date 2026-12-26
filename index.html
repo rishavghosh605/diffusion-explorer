@@ -78,16 +78,28 @@ summary::before{content:"\25B8";display:inline-block;width:16px;transition:trans
 #help .card{position:absolute;right:0;bottom:46px;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gline);box-shadow:var(--sh);border-radius:14px;padding:14px 16px;width:250px;font-size:13px;display:none}
 #help.on .card{display:block}kbd{background:var(--fill);border-radius:5px;padding:1px 6px;font:12px ui-monospace,monospace}
 @media(max-width:760px){.stage{grid-template-columns:1fr 1fr;width:100%!important}.stage[data-n="3"] .tile:first-child{grid-column:1/-1}.bar{gap:8px 14px;padding:10px 16px}.lab{display:none}.seg button{padding:5px 10px}h1{font-size:17px}main{padding:14px 16px 110px}#help{display:none}.dockin{padding:8px 14px}.big{min-width:64px;font-size:20px}.big small{display:none}#prev,#next{display:none}}
+.obh{font-size:26px;letter-spacing:-.02em;margin:6px 0 6px}.obsub{color:var(--mute);max-width:760px;margin:0 0 14px}
+.photos .thumb{position:relative}.thumb.has::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#2fb170;box-shadow:0 0 0 2px var(--bg)}
+.obkey{font-size:13.5px;line-height:1.6;margin:4px 0 22px}.kt{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.kt.eye{background:color-mix(in srgb,var(--clip) 18%,transparent);color:var(--clip)}.kt.measured{background:color-mix(in srgb,var(--dino) 18%,transparent);color:var(--dino)}.kt.question{background:var(--fill);color:var(--mute)}
+.ob{background:var(--glass2);border:1px solid var(--gline);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:var(--r);box-shadow:var(--sh);margin:0 0 26px;padding:18px 20px 20px;scroll-margin-top:84px}
+.ob h3{margin:0 0 2px;font-size:19px;letter-spacing:-.015em}.ob .oc{color:var(--mute);font-size:13.5px;margin:0 0 14px}
+.obpics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.obpics .tile .meta{padding:7px 10px;font-size:12.5px}
+.ob h4{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-size:14.5px}.ob ul{margin:0;padding-left:20px}.ob li{margin:4px 0;max-width:900px}
+.oby{color:var(--mute);font-style:italic;padding:10px 0 2px}.obgo{border:1px solid var(--gline);background:var(--glass);border-radius:10px;padding:5px 12px;cursor:pointer;font-size:13px;margin-top:14px}.obgo:hover{background:var(--glass2)}
+body.obsview .exctl,body.obsview .dock,body.obsview #help{display:none}
+@media(max-width:760px){.obpics{grid-template-columns:1fr 1fr}.obpics .tile:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="bar">
 <h1>Explorer<small>Stable Diffusion conditioned on CLIP or DINO image embeddings</small></h1>
-<div><span class="lab">Model</span><span class="seg" id="enc" role="group" aria-label="Model"><button data-v="clip">CLIP</button><button data-v="dino">DINO</button><button data-v="both">Both</button></span></div>
-<div><span class="lab">Guidance</span><span class="seg" id="gd" role="group" aria-label="Guidance"><button data-v="1.0">Off</button><button data-v="3.0">3</button><button data-v="7.5">7.5</button></span></div>
+<div><span class="lab">View</span><span class="seg" id="vw" role="group" aria-label="View"><button data-v="exp">Explorer</button><button data-v="obs">Observations</button></span></div>
+<div class="exctl"><span class="lab">Model</span><span class="seg" id="enc" role="group" aria-label="Model"><button data-v="clip">CLIP</button><button data-v="dino">DINO</button><button data-v="both">Both</button></span></div>
+<div class="exctl"><span class="lab">Guidance</span><span class="seg" id="gd" role="group" aria-label="Guidance"><button data-v="1.0">Off</button><button data-v="3.0">3</button><button data-v="7.5">7.5</button></span></div>
 <button class="ico" id="theme" aria-label="Switch between dark and light" title="Dark / light"></button></div></header>
-<main>
+<main id="exp">
 <div class="photos" id="photos" role="group" aria-label="Photo"></div>
 <p class="cap" id="cap"></p>
 <p class="hint">Click a picture to enlarge it &middot; Pin to compare &middot; &larr; &rarr; change epoch</p>
@@ -104,6 +116,15 @@ summary::before{content:"\25B8";display:inline-block;width:16px;transition:trans
 <details id="refd" open><summary>Reference pictures</summary><div class="refs" id="refs"></div></details>
 <details open><summary id="pinsum">Pinned for comparison</summary><div class="tray" id="tray"></div></details>
 </main>
+<main id="obs" hidden>
+<h2 class="obh">Picture observations</h2>
+<p class="obsub">Written notes on what the generated pictures show, photo by photo: the author's readings of the pictures, cleaned up as a technical write-up. Photo numbers are the ones in the photo strip below (1 to 11), the same as in the explorer. Pictures are the input photo, the CLIP-conditioned and DINO-conditioned models at epoch 69 without guidance, and the IP-Adapter and text-prompt references at guidance 7.5. A note can describe another epoch than the one shown; it names the epoch, and the button under each photo opens it in the explorer. Click a picture to enlarge it.</p>
+<div class="photos" id="obsphotos" role="group" aria-label="Photo notes"></div>
+<section class="panel obkey"><b>How to read the notes.</b> <span class="kt eye">Read from the pictures</span> is what the author sees by eye. <span class="kt measured">Measured</span> comes from the explorer's scores (a picture's cosine similarity to its own input photo minus its mean to the other 10 photos, with a CLIP or DINOv2 judge; one seed, 11 photos). <span class="kt question">Open</span> are interpretations and questions that are not tested.
+<br>A cosine of 0.99 is still 8 degrees apart, 0.90 is 26 degrees and 0.50 is 60 degrees, so high similarity does not mean the picture is nearly the same. Scores from the CLIP judge and the DINOv2 judge are on different scales (CLIP's unrelated baseline is about 0.28, DINOv2's about 0.03) and cannot be compared with each other.</section>
+<div id="obslist"></div>
+</main>
+
 <nav class="dock"><div class="dockin"><button class="ico" id="prev" aria-label="Previous epoch" title="Previous epoch (←)">&#8249;</button><button class="ico" id="play" aria-label="Play through epochs" title="Play (Space)"></button><button class="ico" id="next" aria-label="Next epoch" title="Next epoch (→)">&#8250;</button>
 <div class="big"><span id="epn">0</span><small>epoch</small></div>
 <input type="range" id="sl" min="0" max="69" step="1" value="0" aria-label="Epoch"></div></nav>
@@ -111,6 +132,7 @@ summary::before{content:"\25B8";display:inline-block;width:16px;transition:trans
 <div class="imgs"><img id="lbi0" alt="Input photo"><img id="lbi" alt=""></div><div id="lbc"></div><button class="lbt" id="lbt" aria-pressed="false">Show input photo beside it (I)</button></div>
 <div id="help"><div class="card"><b>Keyboard</b><br><kbd>←</kbd> <kbd>→</kbd> epoch &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> photo<br><kbd>Space</kbd> play &nbsp; <kbd>P</kbd> pin first picture<br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> guidance off, 3, 7.5<br><kbd>C</kbd> <kbd>D</kbd> <kbd>B</kbd> CLIP, DINO, both<br><kbd>Esc</kbd> close</div><button class="ico" id="hb" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button></div>
 <script src="explorer-data.js"></script>
+<script src="observations-data.js"></script>
 <script>
 (function(){
 const X=window.EXPLORER,$=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",N=11;
@@ -118,7 +140,7 @@ const COL={clip:"var(--clip)",dino:"var(--dino)"},NAME={clip:"CLIP",dino:"DINO"}
 const REFS=[["ip-g1.0","IP-Adapter, guidance 1"],["ip-g7.5","IP-Adapter, guidance 7.5"],["text-g1.0","Text prompt, guidance 1"],["text-g7.5","Text prompt, guidance 7.5"],["none","No conditioning"],["layer23-e69","Layer 23 tokens"]];
 const S={photo:0,epoch:0,enc:"clip",g:"1.0",judge:"clip",avg:false};
 const pins=JSON.parse(localStorage.getItem("explorer-pins")||"[]");
-let timer=null,lbList=[],lbAt=0;
+let timer=null,lbList=[],lbAt=0;const V={v:"exp"};
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const encs=()=>S.enc=="both"?["clip","dino"]:[S.enc];
 const dirOf=(e,g)=>e=="clip"?(g=="1.0"?"results/explorer/":"results/guidance-zero-empty/"):(g=="1.0"?"results/explorer-dino/":"results/explorer-dino-guidance/");
@@ -199,7 +221,7 @@ const lbStep=d=>{lbAt=(lbAt+d+lbList.length)%lbList.length;showLb()},lbClose=()=
 $("lbx").onclick=lbClose;$("lbp").onclick=()=>lbStep(-1);$("lbn").onclick=()=>lbStep(1);$("lbt").onclick=lbPairT;$("lb").onclick=ev=>{if(ev.target==$("lb")||ev.target.classList.contains("imgs"))lbClose()};
 function preload(){const a=avail(),i=a.indexOf(S.epoch);[i-2,i-1,i+1,i+2].forEach(j=>{if(a[j]!=null)encs().forEach(e=>{new Image().src=src(e,a[j],S.g,S.photo)})})}
 // ---- state in the address, keyboard
-function hash(){history.replaceState(null,"",`#p=${S.photo}&e=${S.epoch}&m=${S.enc}&g=${S.g}&j=${S.judge}&a=${S.avg?1:0}`)}
+function hash(){history.replaceState(null,"",`#p=${S.photo}&e=${S.epoch}&m=${S.enc}&g=${S.g}&j=${S.judge}&a=${S.avg?1:0}&v=${V.v}`)}
 const h=new URLSearchParams(location.hash.slice(1));if(h.has("p"))Object.assign(S,{photo:+h.get("p"),epoch:+h.get("e"),enc:h.get("m"),g:h.get("g"),judge:h.get("j"),avg:h.get("a")=="1"});
 const th=()=>{const d=document.documentElement.classList.contains("dark");$("theme").textContent=d?"\u2600":"\u263E"};th();$("theme").onclick=()=>{const d=document.documentElement.classList.toggle("dark");localStorage.setItem("explorer-theme",d?"dark":"light");th()};
 $("hb").onclick=()=>$("help").classList.toggle("on");
@@ -207,11 +229,25 @@ document.addEventListener("keydown",ev=>{
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,lb=$("lb").classList.contains("on");
   if(k=="Escape"){lbClose();$("help").classList.remove("on");return}
   if(lb){if(k=="ArrowRight")lbStep(1);if(k=="ArrowLeft")lbStep(-1);if(k=="i"||k=="I")lbPairT();return}
+  if(V.v=="obs")return;
   const m={ArrowRight:()=>step(1),ArrowLeft:()=>step(-1),ArrowUp:()=>{S.photo=(S.photo+N-1)%N;draw()},ArrowDown:()=>{S.photo=(S.photo+1)%N;draw()},
     " ":toggle,1:()=>{S.g="1.0";snap();draw()},2:()=>{S.g="3.0";snap();draw()},3:()=>{S.g="7.5";snap();draw()},c:()=>{S.enc="clip";snap();draw()},d:()=>{S.enc="dino";snap();draw()},b:()=>{S.enc="both";snap();draw()},
     p:()=>{const t=document.querySelector("#stage .tile:nth-child(2)");if(t)togglePin(t.querySelector(".pic").getAttribute("src"),t.dataset.label+" · epoch "+S.epoch+" · photo "+(S.photo+1))}}[k];
   if(m){ev.preventDefault();m()}});
-snap();icon();draw();
+// ---- observations view: written notes per photo
+const OBS=window.OBS,KT={eye:"Read from the pictures",measured:"Measured",question:"Open"};
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+$("obsphotos").append(...[...Array(N).keys()].map(k=>{const b=el("button",{class:"thumb"+(OBS[k]?" has":""),"aria-label":`Photo ${k+1}`},`<img src="${inputSrc(k)}" alt="" loading="lazy">`);b.title=`Photo ${k+1}`+(OBS[k]?"":" (yet to be uploaded)");b.onclick=()=>document.getElementById("ob"+k).scrollIntoView({behavior:"smooth"});return b}));
+const OBP=[["clip","CLIP-conditioned, epoch 69",k=>src("clip",69,"1.0",k)],["dino","DINO-conditioned, epoch 69",k=>src("dino",69,"1.0",k)],["ip","IP-Adapter, guidance 7.5",k=>`results/explorer/photo${k}/ip-g7.5.jpg`],["tx","Text prompt, guidance 7.5",k=>`results/explorer/photo${k}/text-g7.5.jpg`]];
+$("obslist").append(...[...Array(N).keys()].map(k=>{
+  const o=OBS[k],a=el("article",{class:"ob",id:"ob"+k});
+  a.innerHTML=`<h3>Photo ${k+1}${o?" · "+o.title:""}</h3><p class="oc">COCO caption: ${esc(X.captions[k])}</p><div class="obpics"></div>`+(o?o.sections.map(([kind,t,b])=>`<h4><span class="kt ${kind}">${KT[kind]}</span>${esc(t)}</h4><ul>${b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join(""):`<p class="oby">Yet to be uploaded.</p>`)+`<button class="obgo">Open this photo in the explorer</button>`;
+  const row=a.querySelector(".obpics");
+  [["Input photo",inputSrc(k)],...OBP.map(([,l,f])=>[l,f(k)])].forEach(([l,s])=>{const t=el("div",{class:"tile"},`<img class="pic" src="${s}" alt="${l}" loading="lazy"><div class="meta"><b>${l}</b></div>`);t.dataset.label=l;t.dataset.detail=`Photo ${k+1}`;t.querySelector(".pic").onclick=()=>{S.photo=k;openLb(t)};row.append(t)});
+  a.querySelector(".obgo").onclick=()=>{S.photo=k;setView("exp");draw();window.scrollTo(0,0)};return a}));
+function setView(v){V.v=v;document.body.classList.toggle("obsview",v=="obs");$("exp").hidden=v=="obs";$("obs").hidden=v!="obs";document.querySelectorAll("#vw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==v));hash()}
+document.querySelectorAll("#vw button").forEach(b=>b.onclick=()=>{setView(b.dataset.v);window.scrollTo(0,0)});
+snap();icon();draw();setView(h.get("v")=="obs"?"obs":"exp");if(V.v=="obs"&&h.has("p"))setTimeout(()=>document.getElementById("ob"+S.photo).scrollIntoView(),60);
 if(h.get("lb")){lbPair=h.get("lb")=="2";openLb(document.querySelectorAll("#stage .tile")[1])}
 })();
 </script>
